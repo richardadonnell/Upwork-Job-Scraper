@@ -376,7 +376,12 @@ async function scrapeTarget(target: SearchTarget): Promise<ScrapeResult> {
 			};
 		}
 
-		if (/Chrome error page/i.test(toErrorMessage(error))) {
+		// executeScript can detect an error document even when the tab URL passed validation.
+		const message = toErrorMessage(error);
+		if (
+			/Chrome error page/i.test(message) ||
+			/^Frame with ID \d+ is showing error page\.?$/i.test(message)
+		) {
 			return {
 				ok: false,
 				reason: "error",
